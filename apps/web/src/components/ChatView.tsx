@@ -59,6 +59,7 @@ import { useQueuedRunEdit } from "./chat/useQueuedRunEdit";
 import { recallCheckoutIsRepo, rememberCheckoutIsRepo } from "./ChatView.logic";
 import { useLogicalProjectEnvironments } from "../hooks/useLogicalProjectEnvironments";
 import { useStableCallback } from "../hooks/useStableCallback";
+import { ModeSwitch } from "../noname/ModeSwitch";
 import { useProjectScriptEditing } from "./chat/useProjectScriptEditing";
 import {
   ThreadDetailsPanelHost,
@@ -4153,10 +4154,23 @@ export default function ChatView(props: ChatViewProps) {
     "rightPanel.toggleMaximized",
   );
   const panelToggleControls = (
-    <PanelLayoutControls
-      {...panelToggleControlProps}
-      showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
-    />
+    <>
+      {activeThreadRef && activeProject && !embedded ? (
+        <ModeSwitch
+          key={activeThreadKey}
+          threadRef={activeThreadRef}
+          projectCwd={gitCwd ?? activeProjectCwd}
+          scripts={activeProjectScripts}
+          gameShown={rightPanelMaximized && renderedRightPanelSurface?.kind === "preview"}
+          onRunScript={runProjectScriptStable}
+          onAddScript={saveProjectScriptStable}
+        />
+      ) : null}
+      <PanelLayoutControls
+        {...panelToggleControlProps}
+        showThreadPanelControl={!inlineRightPanelOwnsTitleBar}
+      />
+    </>
   );
   const threadPanelHeaderControl = <ThreadPanelHeaderControl {...panelToggleControlProps} />;
   const panelLayoutControls = (

@@ -1,0 +1,51 @@
+/* Our colours over the upstream tokens. Themes the user picks set inline values and still win. */
+:root:root {
+  --radius: 0.75rem;
+  --primary: oklch(0.54 0.13 58);
+  --ring: var(--primary);
+}
+
+:root:root.dark {
+  --background: oklch(0.185 0.016 257);
+  --surface-raised: oklch(0.225 0.019 257);
+  --card: oklch(0.225 0.019 257);
+  --popover: oklch(0.24 0.02 257);
+  --primary: oklch(0.79 0.145 72);
+  --primary-foreground: oklch(0.2 0.03 60);
+  --message-surface: oklch(0.275 0.024 257);
+  --ring: var(--primary);
+}
+
+.dark [data-app-sidebar][data-app-sidebar] {
+  --background: oklch(0.16 0.015 257);
+  --card: oklch(0.16 0.015 257);
+  --muted: oklch(0.2 0.017 257);
+  --accent: oklch(0.25 0.02 257);
+}
+
+/* The thread title stops before the Chat/Game switch, wherever the window controls sit. */
+[data-workspace-titlebar-controls]:has([data-mode-switch]) ~ [data-chat-column] [data-chat-header],
+[data-chat-header]:has([data-mode-switch]) {
+  padding-inline-end: 9.5rem;
+}
+
+/* The artwork behind the sidebar header and send button, in our dusk-to-ember colours. */
+:root:root {
+  --stage-art-top: oklch(0.6 0.12 58);
+  --stage-art-mid: oklch(0.45 0.085 40);
+  --stage-art-bottom: oklch(0.3 0.045 280);
+  --stage-art-highlight: oklch(0.93 0.07 85);
+  --stage-art-secondary: oklch(0.78 0.13 70);
+  --stage-art-tertiary: oklch(0.6 0.12 35);
+  --stage-art-line: oklch(0.95 0.03 85);
+  --stage-art-celeste-highlight: oklch(0.95 0.05 90);
+  --stage-art-celeste-secondary: oklch(0.8 0.12 75);
+  --stage-art-violet-highlight: oklch(0.85 0.06 50);
+  --stage-art-grid-line: transparent;
+}
+
+:root:root.dark {
+  --stage-art-top: oklch(0.55 0.11 60);
+  --stage-art-mid: oklch(0.37 0.065 40);
+  --stage-art-bottom: oklch(0.21 0.03 270);
+}

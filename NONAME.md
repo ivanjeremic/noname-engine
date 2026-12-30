@@ -1,0 +1,53 @@
+# noname-engine
+
+An unofficial fork based on the [T3 Code](https://github.com/pingdotgg/t3code) source code. It is not made, endorsed or
+supported by T3. The name is a placeholder.
+
+It is the desktop home of our game engine: a chat where people build a game with AI agents, one click away from the
+running game.
+
+## Branches
+
+- `main` mirrors upstream exactly. Never commit to it.
+- `noname-engine` holds our changes, on top of an upstream release tag.
+
+## Updating
+
+```sh
+git fetch upstream main --tags
+git push origin upstream/main:main
+git switch noname-engine
+git merge v0.1.19   # the newest upstream release
+vp i
+vp test run apps/web/src/noname apps/desktop/src/app scripts/dev-runner.test.ts
+```
+
+## What we change
+
+On a conflict in `src/i18n/translations`, take upstream's files and run `vp run i18n:generate` in `apps/web`.
+
+Keep changes in our own files. Touch an upstream file only with a line or two that calls into them.
+
+| Where                                                                                     | What                                                                                                                |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `apps/web/src/noname/`                                                                    | the Chat/Game switch and our colours                                                                                |
+| `noname/brand.ts`                                                                         | puts our name over "T3 Code" and switches usage tracking to T3 off while bundling, so upstream code stays untouched |
+| `noname/assets/icon.svg`                                                                  | our icon; `node noname/buildIcons.mjs` renders every size after a merge                                             |
+| `ChatView.tsx`                                                                            | one import and the `<ModeSwitch>` beside the panel controls                                                         |
+| `t3WordmarkPath.ts`, `SidebarChrome.tsx`, `standalone-page.tsx`                           | our mark and name in place of the logo                                                                              |
+| `DesktopStatePaths.ts`, `DesktopUserData.ts`, `os-jank.ts`, `browser.ts`, `dev-runner.ts` | data lives in `~/.noname-engine`, never in a real T3 Code's `~/.t3`                                                 |
+| `DesktopEnvironment.ts`, `electron-launcher.mjs`, `build-desktop-artifact.ts`             | our own app IDs                                                                                                     |
+
+## The game
+
+The Game button uses the first project action that has a preview URL, or one from the project's `t3.json`. It starts the
+game when nothing answers there, and asks once before it runs a command that came from the repository.
+
+Tools for looking inside a game (assets, objects, pausing) belong to the engine's own dev mode, not here.
+
+## Before the first packaged release
+
+- The app still registers the `t3code://` link scheme, which a real T3 Code on the same computer also uses.
+- The installer artwork in `apps/desktop/resources` and the permission texts in `build-desktop-artifact.ts` still name T3 Code.
+- Texts the server writes still say "T3 Code", and other languages show the renamed sentences in English.
+- The update feed, T3 Connect and the mobile app point at T3.
