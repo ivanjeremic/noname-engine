@@ -31,6 +31,9 @@ Keep changes in our own files. Touch an upstream file only with a line or two th
 | Where                                                                                     | What                                                                                                                |
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `apps/web/src/noname/`                                                                    | the Chat/Game switch and our colours                                                                                |
+| `apps/mobile/src/noname/`                                                                 | the phone's Game view and the button that opens it                                                                  |
+| `packages/shared/src/gameTarget.ts`                                                       | which action is the game, and whether it runs; shared by desktop and phone                                          |
+| `Stack.tsx`, `ThreadHeader.tsx`, `AppSymbol.android.tsx`                                  | the phone's route, button and icon for the Game view                                                                |
 | `noname/brand.ts`                                                                         | puts our name over "T3 Code" and switches usage tracking to T3 off while bundling, so upstream code stays untouched |
 | `.github/README.md`                                                                       | the front page on GitHub, shown instead of the upstream README                                                      |
 | `noname/assets/icon.svg`                                                                  | our icon; `node noname/buildIcons.mjs` renders every size after a merge                                             |
@@ -44,6 +47,10 @@ Keep changes in our own files. Touch an upstream file only with a line or two th
 | `DesktopEnvironment.ts`, `electron-launcher.mjs`, `build-desktop-artifact.ts`             | our own app IDs                                                                                                     |
 
 ## The game
+
+On the phone a gamepad button in the thread's header opens the game full screen. The way back to the chat sits beside the
+camera. The view is always sideways, and `withAndroidTabletOrientation.cjs` lets it turn on Android phones, which the app
+otherwise keeps upright. iPhones reach the computer's pages through a plain `http` stand-in address, so games get WebGL there, not WebGPU.
 
 The Game button uses the first project action that has a preview URL, or one from the project's `t3.json`. It starts the
 game when nothing answers there, and asks once before it runs a command that came from the repository.

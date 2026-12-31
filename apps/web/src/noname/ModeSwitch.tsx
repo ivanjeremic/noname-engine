@@ -2,6 +2,7 @@ import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ProjectScript } from "@t3tools/contracts/project";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { findGameTab, findGameTarget, type GameTarget } from "@t3tools/shared/gameTarget";
 import { useGT, useMessages } from "gt-react";
 import { Gamepad2Icon, MessageSquareIcon, MousePointerClickIcon } from "lucide-react";
 import { useRef, useState } from "react";
@@ -25,7 +26,6 @@ import { useRightPanelStore } from "~/rightPanelStore";
 import { previewEnvironment } from "~/state/preview";
 import { useAtomCommand } from "~/state/use-atom-command";
 
-import { findGameTab, findGameTarget, type GameTarget } from "./gameTarget";
 import { useGamePickStore } from "./gamePick";
 import { waitForGameServer } from "./waitForGameServer";
 

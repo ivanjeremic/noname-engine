@@ -62,6 +62,7 @@ import IconCursorText from "@tabler/icons-react-native/IconCursorText";
 import IconDatabase from "@tabler/icons-react-native/IconDatabase";
 import IconDeviceDesktop from "@tabler/icons-react-native/IconDeviceDesktop";
 import IconDeviceLaptop from "@tabler/icons-react-native/IconDeviceLaptop";
+import IconDeviceGamepad2 from "@tabler/icons-react-native/IconDeviceGamepad2";
 import IconDeviceMobile from "@tabler/icons-react-native/IconDeviceMobile";
 import IconDots from "@tabler/icons-react-native/IconDots";
 import IconPlusMinus from "@tabler/icons-react-native/IconPlusMinus";
@@ -313,6 +314,7 @@ const ANDROID_ICON_BY_SF_SYMBOL = {
   target: IconTarget,
   terminal: IconTerminal2,
   "text.alignleft": IconAlignLeft,
+  gamecontroller: IconDeviceGamepad2,
   "text.bubble": IconMessage,
   "quote.bubble": IconQuote,
   "questionmark.bubble": IconMessageCircleQuestion,

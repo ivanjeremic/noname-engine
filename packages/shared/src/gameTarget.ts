@@ -1,7 +1,7 @@
 import type { ProjectScript } from "@t3tools/contracts/project";
 import type { DiscoveredLocalServer, PreviewSessionSnapshot } from "@t3tools/contracts/preview";
 import type { T3ProjectFileScript } from "@t3tools/contracts/t3ProjectFile";
-import { isLoopbackHost } from "@t3tools/shared/preview";
+import { isLoopbackHost } from "./preview.ts";
 
 export type GameTarget =
   | { readonly source: "project"; readonly url: string; readonly script: ProjectScript }
@@ -47,4 +47,30 @@ export function findGameTab(
     if (key !== null && keys.has(key)) return tabId;
   }
   return null;
+}
+
+/**
+ * Watches the machine's local servers until the game answers. Resolves false once the time is up,
+ * or, with `once`, when the first scan does not list the game.
+ */
+export function waitForGameServer(input: {
+  /** Reports each scan of the machine's servers; returns how to stop. */
+  readonly watch: (
+    onServers: (servers: ReadonlyArray<Pick<DiscoveredLocalServer, "url">>) => void,
+  ) => () => void;
+  readonly gameUrl: string;
+  readonly timeoutMs: number;
+  readonly once?: boolean;
+}): Promise<boolean> {
+  const { promise, resolve } = Promise.withResolvers<boolean>();
+  const unsubscribe = input.watch((servers) => {
+    if (isGameServerLive(servers, input.gameUrl)) resolve(true);
+    else if (input.once) resolve(false);
+  });
+  // oxlint-disable-next-line effecttsgo/global-timers -- both clients call this outside Effect
+  const timer = setTimeout(() => resolve(false), input.timeoutMs);
+  return promise.finally(() => {
+    clearTimeout(timer);
+    unsubscribe();
+  });
 }

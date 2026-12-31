@@ -10,12 +10,22 @@ const ORIENTATION_METHODS = `
     applyTabletOrientation()
   }
 
+  // A screen can turn itself, as noname-engine's Game view does. It keeps its orientation until it
+  // closes: react-native-screens then asks for UNSPECIFIED, which brings the rule below back.
+  private var turnedByScreen = false
+
+  override fun setRequestedOrientation(orientation: Int) {
+    turnedByScreen = orientation != ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+    if (turnedByScreen) super.setRequestedOrientation(orientation) else applyTabletOrientation()
+  }
+
   private fun applyTabletOrientation() {
-    requestedOrientation = if (resources.configuration.smallestScreenWidthDp >= 600) {
+    if (turnedByScreen) return
+    super.setRequestedOrientation(if (resources.configuration.smallestScreenWidthDp >= 600) {
       ActivityInfo.SCREEN_ORIENTATION_FULL_USER
     } else {
       ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-    }
+    })
   }
 `;
 

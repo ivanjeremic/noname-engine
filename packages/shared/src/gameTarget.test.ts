@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 
-import { findGameTab, findGameTarget, isGameServerLive, serverKey } from "./gameTarget";
+import { findGameTab, findGameTarget, isGameServerLive, serverKey } from "./gameTarget.ts";
 
 const saved = (previewUrl?: string) =>
   ({ id: "s", name: "Saved", command: "x", icon: "play", previewUrl }) as never;
