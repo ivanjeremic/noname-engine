@@ -25,7 +25,9 @@ vi.mock("electron", () => ({
   },
 }));
 
-vi.mock("./PageWorldBridge.ts", () => ({ pageWorld: { elementContext: pageElementContext } }));
+vi.mock("./PageWorldBridge.ts", () => ({
+  pageWorld: { elementContext: pageElementContext, inspectGame: () => {} },
+}));
 
 const startAnnotation = (): ShadowRoot => {
   vi.stubGlobal(

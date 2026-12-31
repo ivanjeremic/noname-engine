@@ -34,6 +34,10 @@ Keep changes in our own files. Touch an upstream file only with a line or two th
 | `noname/brand.ts`                                                                         | puts our name over "T3 Code" and switches usage tracking to T3 off while bundling, so upstream code stays untouched |
 | `.github/README.md`                                                                       | the front page on GitHub, shown instead of the upstream README                                                      |
 | `noname/assets/icon.svg`                                                                  | our icon; `node noname/buildIcons.mjs` renders every size after a merge                                             |
+| `apps/desktop/src/noname/`                                                                | lets the picker find things inside a running game                                                                   |
+| `PageWorld.ts`, `PickPreload.ts`                                                          | ask the game what is under the pointer, and show its name                                                           |
+| `PreviewView.tsx`                                                                         | shows the chat beside the game after picking something, and lends its annotate button to Game mode                  |
+| `ServerBrowserSurface.tsx`                                                                | says who controls a streamed page, so Game mode can hide that row                                                   |
 | `ChatView.tsx`                                                                            | one import and the `<ModeSwitch>` beside the panel controls                                                         |
 | `t3WordmarkPath.ts`, `SidebarChrome.tsx`, `standalone-page.tsx`                           | our mark and name in place of the logo                                                                              |
 | `DesktopStatePaths.ts`, `DesktopUserData.ts`, `os-jank.ts`, `browser.ts`, `dev-runner.ts` | data lives in `~/.noname-engine`, never in a real T3 Code's `~/.t3`                                                 |
@@ -43,6 +47,12 @@ Keep changes in our own files. Touch an upstream file only with a line or two th
 
 The Game button uses the first project action that has a preview URL, or one from the project's `t3.json`. It starts the
 game when nothing answers there, and asks once before it runs a command that came from the repository.
+
+Game mode shows nothing but the game: `noname.css` hides the browser bar and tabs. They are there again in the view beside
+the chat, for testing the game as a web page.
+
+The pick button beside Chat and Game, or the annotate button in the browser bar, picks things in the game. The engine marks them with `<game-object>` elements and
+explains them through `window.gameDev`; the app only asks. Games made with something else are one picture to it.
 
 Tools for looking inside a game (assets, objects, pausing) belong to the engine's own dev mode, not here.
 

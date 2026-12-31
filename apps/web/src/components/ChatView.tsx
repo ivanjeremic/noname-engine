@@ -4161,7 +4161,11 @@ export default function ChatView(props: ChatViewProps) {
           threadRef={activeThreadRef}
           projectCwd={gitCwd ?? activeProjectCwd}
           scripts={activeProjectScripts}
-          gameShown={rightPanelMaximized && renderedRightPanelSurface?.kind === "preview"}
+          fullTabId={
+            rightPanelMaximized && renderedRightPanelSurface?.kind === "preview"
+              ? renderedRightPanelSurface.resourceId
+              : null
+          }
           onRunScript={runProjectScriptStable}
           onAddScript={saveProjectScriptStable}
         />

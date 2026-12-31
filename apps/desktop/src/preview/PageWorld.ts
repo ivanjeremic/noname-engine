@@ -1,5 +1,6 @@
 import { getElementContext } from "react-grab/primitives";
 
+import { gameObjectContext, inspectGame } from "../noname/gameObjects.ts";
 import { installPasskeyBridge } from "./PasskeyBridge.ts";
 
 export interface PageWorldHost {
@@ -18,7 +19,10 @@ export function installPageWorld(host: PageWorldHost) {
   // Browsers ignore close() in a tab no script opened; Electron would destroy the guest and its tab.
   window.close = () => {};
   return {
+    inspectGame,
     elementContext: async (element: Element) => {
+      const gameObject = await gameObjectContext(element);
+      if (gameObject) return gameObject;
       const context = await getElementContext(element);
       return {
         selector: context.selector,

@@ -3,7 +3,7 @@ import type { ProjectScript } from "@t3tools/contracts/project";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useGT, useMessages } from "gt-react";
-import { Gamepad2Icon, MessageSquareIcon } from "lucide-react";
+import { Gamepad2Icon, MessageSquareIcon, MousePointerClickIcon } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { resolveDiscoveredServerUrl } from "~/browser/browserTargetResolver";
@@ -13,17 +13,20 @@ import type {
   NewProjectScriptInput,
   ProjectScriptActionResult,
 } from "~/components/projectScriptEditor";
+import { Button } from "~/components/ui/button";
+import { SharedTooltipTrigger } from "~/components/ui/shared-tooltip";
 import { Spinner } from "~/components/ui/spinner";
 import { toastManager } from "~/components/ui/toast";
 import { ToggleGroup, ToggleGroupItem } from "~/components/ui/toggle-group";
 import { useT3ProjectFileState } from "~/hooks/useT3ProjectFileScripts";
-import { readThreadPreviewState } from "~/previewStateStore";
+import { useThreadPreviewState } from "~/previewStateStore";
 import { buildProjectScript } from "~/projectScripts";
 import { useRightPanelStore } from "~/rightPanelStore";
 import { previewEnvironment } from "~/state/preview";
 import { useAtomCommand } from "~/state/use-atom-command";
 
 import { findGameTab, findGameTarget, type GameTarget } from "./gameTarget";
+import { useGamePickStore } from "./gamePick";
 import { waitForGameServer } from "./waitForGameServer";
 
 const CHECK_TIMEOUT_MS = 4_000;
@@ -34,14 +37,15 @@ export function ModeSwitch(props: {
   readonly threadRef: ScopedThreadRef;
   readonly projectCwd: string | null;
   readonly scripts: ReadonlyArray<ProjectScript>;
-  readonly gameShown: boolean;
+  /** The browser tab that fills the window, if any. */
+  readonly fullTabId: string | null;
   readonly onRunScript: (script: ProjectScript) => Promise<void>;
   readonly onAddScript: (
     input: NewProjectScriptInput,
     onActionCreated: (scriptId: string) => void,
   ) => Promise<ProjectScriptActionResult>;
 }) {
-  const { threadRef, gameShown } = props;
+  const { threadRef, fullTabId } = props;
   const { environmentId } = threadRef;
   const gt = useGT();
   const m = useMessages();
@@ -49,6 +53,15 @@ export function ModeSwitch(props: {
   const openPreview = useAtomCommand(previewEnvironment.open, { reportFailure: false });
   const [starting, setStarting] = useState(false);
   const attemptRef = useRef(0);
+
+  const { sessions } = useThreadPreviewState(threadRef);
+  const target = findGameTarget(props.scripts, fileScripts);
+  const gameTabId =
+    target === null
+      ? null
+      : findGameTab(sessions, [target.url, resolveDiscoveredServerUrl(environmentId, target.url)]);
+  const gameShown = fullTabId !== null && fullTabId === gameTabId;
+  const pick = useGamePickStore((store) => (gameShown ? store.picks[fullTabId] : undefined));
 
   const fail = (error: unknown) =>
     toastManager.add({
@@ -157,7 +170,6 @@ export function ModeSwitch(props: {
       toastManager.add({ type: "warning", title: gt`This device cannot show the game here` });
       return;
     }
-    const target = findGameTarget(props.scripts, fileScripts);
     if (target === null) {
       toastManager.add({
         type: "info",
@@ -166,32 +178,47 @@ export function ModeSwitch(props: {
       });
       return;
     }
-    const tabId = findGameTab(readThreadPreviewState(threadRef).sessions, [
-      target.url,
-      resolveDiscoveredServerUrl(environmentId, target.url),
-    ]);
-    if (tabId !== null) {
-      showTab(tabId);
+    if (gameTabId !== null) {
+      showTab(gameTabId);
       void reviveGame(target);
     } else if (target.source === "file") offerFileScript(target);
     else void launchGame(target.url, target.script);
   };
 
   return (
-    <ToggleGroup
-      aria-label={gt`Window mode`}
-      className="pointer-events-auto me-1 shrink-0 [-webkit-app-region:no-drag]"
-      data-mode-switch
-      value={[gameShown ? "game" : "chat"]}
-    >
-      <ToggleGroupItem value="chat" onClick={showChat}>
-        <MessageSquareIcon />
-        {gt({ context: "noun, switches the window to the conversation" })`Chat`}
-      </ToggleGroupItem>
-      <ToggleGroupItem value="game" aria-busy={starting} onClick={showGame}>
-        {starting ? <Spinner className="size-4" /> : <Gamepad2Icon />}
-        {gt({ context: "noun, switches the window to the running game" })`Game`}
-      </ToggleGroupItem>
-    </ToggleGroup>
+    <>
+      {pick ? (
+        <SharedTooltipTrigger
+          render={
+            <Button
+              aria-label={pick.active ? gt`Stop picking` : gt`Pick something in the game`}
+              aria-pressed={pick.active}
+              className="pointer-events-auto me-1 shrink-0 [-webkit-app-region:no-drag]"
+              onClick={pick.toggle}
+              size="icon-xs"
+              variant={pick.active ? "secondary" : "ghost"}
+            />
+          }
+          label={pick.active ? gt`Stop picking (Esc)` : gt`Pick something in the game`}
+        >
+          <MousePointerClickIcon />
+        </SharedTooltipTrigger>
+      ) : null}
+      <ToggleGroup
+        aria-label={gt`Window mode`}
+        className="pointer-events-auto me-1 shrink-0 [-webkit-app-region:no-drag]"
+        data-mode-switch={gameShown ? "game" : "chat"}
+        value={gameShown ? ["game"] : fullTabId === null ? ["chat"] : []}
+      >
+        <ToggleGroupItem value="chat" onClick={showChat}>
+          <MessageSquareIcon />
+          {gt({ context: "noun, switches the window to the conversation" })`Chat`}
+        </ToggleGroupItem>
+        <ToggleGroupItem value="game" aria-busy={starting} onClick={showGame}>
+          {starting ? <Spinner className="size-4" /> : <Gamepad2Icon />}
+          {gt({ context: "noun, switches the window to the running game" })`Game`}
+        </ToggleGroupItem>
+      </ToggleGroup>
+    </>
   );
 }

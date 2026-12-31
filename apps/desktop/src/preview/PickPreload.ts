@@ -17,6 +17,7 @@ import type {
   PreviewAnnotationSubmission,
 } from "@t3tools/contracts/ipc";
 
+import { gameObjectName } from "../noname/gameObjects.ts";
 import { createAnnotationIdSource } from "./AnnotationIds.ts";
 import { resolveAnnotationSubmission } from "./AnnotationKeyboard.ts";
 import {
@@ -338,6 +339,8 @@ function pickFromPoint(clientX: number, clientY: number): Element | null {
 }
 
 function describeRawElement(element: Element): string {
+  const gameObject = gameObjectName(element);
+  if (gameObject) return gameObject;
   const tag = element.tagName.toLowerCase();
   const id = element.id ? `#${element.id}` : "";
   const classes =
@@ -1823,6 +1826,7 @@ function startAnnotation(
     finished = true;
     rootResizeObserver.disconnect();
     restoreStyles();
+    pageWorld.inspectGame(false);
     window.removeEventListener("pointermove", onPointerMove, true);
     window.removeEventListener("pointerdown", onPointerDown, true);
     window.removeEventListener("pointerup", onPointerUp, true);
@@ -2000,6 +2004,8 @@ function startAnnotation(
     submitAnnotation(submission);
   };
 
+  // Before our own listeners, so the game has marked what is under the pointer when they look.
+  pageWorld.inspectGame(true);
   window.addEventListener("pointermove", onPointerMove, { capture: true, passive: false });
   window.addEventListener("pointerdown", onPointerDown, { capture: true, passive: false });
   window.addEventListener("pointerup", onPointerUp, { capture: true, passive: false });

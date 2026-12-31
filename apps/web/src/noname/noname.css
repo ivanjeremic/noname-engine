@@ -49,3 +49,13 @@
   --stage-art-mid: oklch(0.37 0.065 40);
   --stage-art-bottom: oklch(0.21 0.03 270);
 }
+
+/* In Game mode the game has the window to itself. The browser bar is back in the view beside the chat. */
+:root:has([data-mode-switch="game"]) [data-preview-view] :has(> form[data-surface-subheader]),
+:root:has([data-mode-switch="game"]) [data-preview-view] [data-stream-controller="you"] {
+  display: none;
+}
+
+:root:has([data-mode-switch="game"]) [data-right-panel-tab-list] {
+  visibility: hidden;
+}

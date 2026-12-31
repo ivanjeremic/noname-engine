@@ -72,6 +72,7 @@ import { usePreviewStreamAccess } from "~/state/previewStream";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { browserMiniPlayerSource, usePreviewMiniPlayerStore } from "~/previewMiniPlayerStore";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
+import { useOfferGamePick } from "~/noname/gamePick";
 import { startPanelOpen, useRightPanelStore } from "~/rightPanelStore";
 
 import { effectiveShortcutsForCommand, shortcutLabelForCommand } from "~/keybindings";
@@ -907,6 +908,8 @@ export function PreviewView({
       const annotation = capture.status === "failed" ? { ...picked, screenshot: null } : picked;
       if (capture.status === "captured") await readComposerImageBytes(capture.file);
       addPreviewAnnotation(threadRef, annotation);
+      // The answer comes in the chat, which a full-window game covers.
+      useRightPanelStore.getState().setMaximized(threadRef, false);
       if (cropDropped) {
         toastManager.add(
           stackedThreadToast({
@@ -940,6 +943,9 @@ export function PreviewView({
       }
     }).then(finishPick);
   };
+
+  const canPick = Boolean(previewBridge && tabId && !isServerTab && !isUnreachable);
+  useOfferGamePick(tabId, pickActive, canPick ? handlePickElement : null);
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- tells the preview bridge whether an element pick may send annotations
   useEffect(() => {
