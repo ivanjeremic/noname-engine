@@ -32,6 +32,7 @@ Keep changes in our own files. Touch an upstream file only with a line or two th
 | ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | `apps/web/src/noname/`                                                                    | the Chat/Game switch and our colours                                                                                |
 | `noname/brand.ts`                                                                         | puts our name over "T3 Code" and switches usage tracking to T3 off while bundling, so upstream code stays untouched |
+| `.github/README.md`                                                                       | the front page on GitHub, shown instead of the upstream README                                                      |
 | `noname/assets/icon.svg`                                                                  | our icon; `node noname/buildIcons.mjs` renders every size after a merge                                             |
 | `ChatView.tsx`                                                                            | one import and the `<ModeSwitch>` beside the panel controls                                                         |
 | `t3WordmarkPath.ts`, `SidebarChrome.tsx`, `standalone-page.tsx`                           | our mark and name in place of the logo                                                                              |
